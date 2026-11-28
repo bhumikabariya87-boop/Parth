@@ -1,0 +1,50 @@
+var WA="918511333542";
+// [name, price, description]; price number or [medium, large]
+var M=[
+["Sandwich",[["Bread Butter",70],["Cheese Chutney",90,"Cheese and greenery spread with snack spice"],["Veg Cheese Sandwich",110,"Greenery spread, green bell pepper, onion, tomato, cucumber, cheese and snack spice"],["Veg Mayo Cheese Sandwich",120,"Diced cabbage, tomato, onion, green bell pepper with mayo, cheese and snack spice"]]],
+["Grilled Sandwich",[["Cheese Sandwich",140,"Cheese and snack spice"],["Veg Cheese Sandwich (Grilled)",140,"Greenery spread, green bell pepper, onion, tomato, cucumber, cheese and snack spice"],["Mexican Cheese Sandwich",150,"Chopped cabbage, tomato, onion, green bell pepper with mayo, sweet corn, cheese and snack spice"],["Corn & Cheese Sandwich",160,"Sweet corn with chopped cabbage, tomato, onion, green bell pepper, cheese spread, cheese and snack spice"],["Tandoori Paneer Sandwich",180,"Chopped tomato, onion, green bell pepper with paneer, tandoori mayo and snack spice"]]],
+["Pizza",[["Margherita",[120,160],"Italian tomato topping, string cheese and mayo"],["Veggie Bliss",[130,180],"Italian tomato topping, string cheese, tomato, green bell pepper, onion, mayo"],["Mexican Loaded",[130,180],"Italian tomato topping, string cheese, corn, tomato, onion and mayo"],["Italiano",[130,180],"Italian tomato topping, string cheese, green bell pepper, onion, olive, jalapenos and mayo"],["Sweet Corn",[130,180],"Italian tomato topping, string cheese, sweet corn and mayo"],["Tandoori Paneer",[150,210],"Italian tomato topping, string cheese, paneer, green bell pepper, onion and mayo"],["Paneer Temptation",[150,210],"Italian tomato topping, string cheese and mayo, green bell pepper, red paprika, onion, paneer"],["Veggie Supreme",[170,230],"Italian tomato topping, string cheese and mayo, green bell pepper, onion, sweet corn, tomato, black olive, jalapenos, paneer"]],"Extra toppings or changes are charged extra."],
+["Burger",[["Classic Burger",55,"Mayo, onion and veg tikki"],["Schezwan Burger",55,"Schezwan chutney, mayo, onion and veg tikki"],["Mexican Burger",75,"Mayo, jalapenos, veg tikki"],["Tandoori Burger",75,"Tandoori mayo, veg tikki, green bell pepper, onion"],["Makhani Burger",75,"Mayo, veggie tikki, green bell pepper, onion"],["Cheese Burger",90,"Mayo, onion, green bell pepper, cheese slice and veg tikki"],["DF Double Burger",120,"Mayo, double veggie tikki, green bell pepper, onion, cheese slice"]]],
+["French Fries",[["Salted Fries",90],["Peri Peri Fries",100],["Cheese Fries",120],["Peri Peri Cheese Fries",130],["Veggie Loaded Fries",190]]],
+["Frankie",[["Classic Frankie",80,"Cabbage, onion, veggie stick, mayo, snack spice"],["Schezwan Frankie",80,"Schezwan chutney, cabbage, onion, mayo, veggie stick, snack spice"],["Veg Mayo Frankie",90,"Cabbage, onion, green bell pepper, corn, mayo, veggie stick, snack spice"],["Chilli Garlic Frankie",100,"Cabbage, onion, green bell pepper, chilli garlic sauce, veggie tikki, mayo, spices"],["Cheese Frankie",120,"Cabbage, onion, green bell pepper, cheese, mayo, veggie stick, snack spice"],["Paneer Frankie",130,"Cabbage, onion, green bell pepper, paneer, tandoori mayo, veggie stick, snack spice"]]],
+["Garlic Bread",[["Cheese Garlic Bread",120],["DF Sp. Garlic Bread (Plain)",130],["DF Sp. Cheese Garlic Bread",150],["Cheese Garlic Bread (Grilled)",160]]],
+["Toast",[["Corn Cheese Toast",200],["Chilli Cheese Toast",200],["Veggie Cheese Toast",200]]],
+["Extra",[["Butter",20],["Mayo",30],["Cheese",50],["Mineral Water","MRP"]]],
+["Mojito",[["Mint Mojito",70],["Kiwi Mojito",100],["Strawberry Mojito",100],["Pineapple Mojito",100],["Chilli Guava Mojito (s)",110],["Blue Curacao",100]]],
+["Milkshake",[["Chocolate Shake",100],["Strawberry Shake",100],["Strawberry Oreo Shake",140],["Oreo Shake",140],["Kitkat Shake",160],["Cold Coffee",100]]]
+];
+var cart={},table="",$=function(i){return document.getElementById(i)};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+try{var h=(location.hash||"").replace("#","")||new URLSearchParams(location.search).get("table")||"";var m=h.match(/(\d+)/);table=m?m[1]:""}catch(e){}
+function drawTable(){$("tbl").innerHTML=table?"<b>Table "+esc(table)+"</b>":'<label for="tn">Table no.</label><input id="tn" inputmode="numeric" maxlength="3" placeholder="e.g. 5">';var t=$("tn");if(t)t.oninput=function(){table=t.value.replace(/\D/g,"");upd()}}
+function key(s,i,z){return s+"|"+i+"|"+z}
+function price(p,z){return typeof p==="object"?p[z]:p}
+function ctl(k,name,p){var q=cart[k]?cart[k].q:0;if(p==="MRP")return'<span class="p">MRP</span>';
+return'<div class="row"><span class="p">₹'+p+'</span>'+(q?'<div class="qty"><button data-d="-1" data-k="'+k+'" aria-label="Remove one">−</button><span>'+q+'</span><button data-d="1" data-k="'+k+'" aria-label="Add one">+</button></div>':'<button class="add" data-d="1" data-k="'+k+'">ADD</button>')+'</div>'}
+var reg={};
+function render(){var h="",n="";M.forEach(function(s,si){n+='<a href="#c'+si+'" data-n="'+si+'" onclick="go(event,'+si+')">'+s[0]+"</a>";
+h+='<section id="c'+si+'"><h2>'+s[0]+"</h2>";
+s[1].forEach(function(it,ii){var sz=typeof it[1]==="object";h+='<div class="item"><div class="t"><b>'+esc(it[0])+"</b>"+(it[2]?"<small>"+esc(it[2])+"</small>":"")+'</div><div class="opt">';
+if(sz){[0,1].forEach(function(z){var k=key(si,ii,z),nm=it[0]+(z?" (Large)":" (Medium)"),p=it[1][z];reg[k]={n:nm,p:p};h+='<div class="row"><span class="sz">'+(z?"Large":"Medium")+"</span>"+ctl(k,nm,p)+"</div>"})}
+else{var k=key(si,ii,0);reg[k]={n:it[0],p:it[1]};h+=ctl(k,it[0],it[1])}
+h+="</div></div>"});
+if(s[2])h+='<small style="color:var(--mute)">* '+s[2]+"</small>";h+="</section>"});
+$("menu").innerHTML=h;$("nav").innerHTML=n;upd()}
+function go(e,i){e.preventDefault();$("c"+i).scrollIntoView({behavior:"smooth"})}
+function total(){var c=0,t=0;for(var k in cart){c+=cart[k].q;t+=cart[k].q*cart[k].p}return[c,t]}
+function msg(){var L=["*New order – Daily Fix*","Table: "+(table||"not given"),""],t=total();for(var k in cart)L.push(cart[k].q+" x "+cart[k].n+" – ₹"+cart[k].q*cart[k].p);L.push("","Total: ₹"+t[1]);return L.join("\n")}
+function upd(){var t=total();$("cb").disabled=!t[0];$("cc").textContent=t[0]?t[0]+(t[0]>1?" items":" item")+" in cart":"Your cart is empty";$("ct").textContent=t[0]?"₹"+t[1]+"  ·  View order":""}
+function sheet(){var h="";for(var k in cart){var c=cart[k];h+='<div class="item"><div class="t"><b>'+esc(c.n)+'</b><small>₹'+c.p+' each</small></div><div class="qty"><button data-d="-1" data-k="'+k+'">−</button><span>'+c.q+'</span><button data-d="1" data-k="'+k+'">+</button></div></div>'}
+$("ol").innerHTML=h||"<p>Nothing here yet.</p>";var t=total();$("ot").textContent="₹"+t[1];
+$("wa").href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg());$("wa").style.display=t[0]?"block":"none"}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k,d=+b.dataset.d;
+if(!cart[k])cart[k]={n:reg[k].n,p:reg[k].p,q:0};cart[k].q+=d;if(cart[k].q<=0)delete cart[k];
+var inSheet=$("sh").classList.contains("open"),y=window.scrollY;if(inSheet){sheet();patch()}else{patch()}upd();window.scrollTo(0,y)});
+function patch(){var st=window.scrollY;render0();window.scrollTo(0,st)}
+function render0(){var open=$("sh").classList.contains("open");render();if(open)sheet()}
+$("cb").onclick=function(){sheet();$("sh").classList.add("open")};
+$("cl").onclick=function(){$("sh").classList.remove("open")};
+$("sh").onclick=function(e){if(e.target===$("sh"))$("sh").classList.remove("open")};
+$("wa").addEventListener("click",function(e){if(!table){var t=$("tn");if(t){e.preventDefault();$("sh").classList.remove("open");window.scrollTo(0,0);t.focus();alert("Please enter your table number first.")}else{}}else{this.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg())}});
+window.addEventListener("hashchange",function(){var m=location.hash.match(/^#(?:t|table)?(\d+)$/i);if(m){table=m[1];drawTable();upd()}});
+drawTable();render();
